@@ -1,0 +1,16 @@
+# Client and public data stay out of Git
+data/*
+!data/README.md
+*.zip
+*.csv
+*.parquet
+*.duckdb
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Secrets
+.env
+.streamlit/secrets.toml
