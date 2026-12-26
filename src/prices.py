@@ -82,7 +82,7 @@ def main():
     pd.DataFrame({"date": missing.strftime("%Y-%m-%d"), "weekday": missing.day_name()}) \
         .to_csv(CLEAN / "missing_price_days.csv", index=False)
     summary.rename_axis("price_status").to_csv(CLEAN / "price_join_summary.csv")
-    print(f"Ledger rows in {MONTH}: {len(month)}, trading days with a price: {daily["date"].nunique()}")
+    print(f"Ledger rows in {MONTH}: {len(month)}, trading days with a price: {daily['date'].nunique()}")
     print(summary.to_string())
     print(f"Calendar days without a price: {len(missing)}")
 
