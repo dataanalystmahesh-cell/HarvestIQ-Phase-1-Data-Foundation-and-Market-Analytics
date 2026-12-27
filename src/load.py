@@ -1,4 +1,5 @@
 """Load the twelve ledger files and reconcile every row. Raw files are never changed."""
+import hashlib
 import io
 import sys
 import zipfile
@@ -8,6 +9,8 @@ import pandas as pd
 
 ZIP = Path("data/SLCT_ledger_Dec25_Nov26.zip")
 OUT = Path("data/clean")
+LOG = Path("logs/load_log.md")
+PERSONAL = ["PARTY_NAME", "MOBILE"]
 
 TYPES = {"Purchase": "Purchase", "PUR": "Purchase", "Kharidu": "Purchase",
          "Sale": "Sale", "SALE": "Sale", "Ammakam": "Sale"}
@@ -115,16 +118,51 @@ def counts(raw, loaded, set_aside):
     return table
 
 
+def checksum(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def load_log(table, before, after):
+    """Text of the load log: counts per file and checksums. No personal data."""
+    lines = ["# Load log", "",
+             "| File | Rows in file | Raw table | Loaded | Set aside | Difference |",
+             "|---|---|---|---|---|---|"]
+    for name, r in table.iterrows():
+        lines.append(f"| {name} | {r['read']} | {r['raw_table']} | {r['loaded']} "
+                     f"| {r['set_aside']} | {r['read'] - r['loaded'] - r['set_aside']} |")
+    t = table.sum()
+    lines.append(f"| Total | {t['read']} | {t['raw_table']} | {t['loaded']} | {t['set_aside']} "
+                 f"| {t['read'] - t['loaded'] - t['set_aside']} |")
+    lines += ["", f"Raw file: {ZIP.name}", f"SHA-256 before loading: {before}",
+              f"SHA-256 after loading:  {after}",
+              "Checksums match: " + ("yes" if before == after else "NO")]
+    return "\n".join(lines) + "\n"
+
+
 def main():
+    before = checksum(ZIP)
     raw = read_zip(ZIP)
     loaded, set_aside = clean(raw)
     table = counts(raw, loaded, set_aside)
     OUT.mkdir(parents=True, exist_ok=True)
+    # Raw table: every row of every file, without names and phone numbers.
+    raw_table = raw.drop(columns=PERSONAL)
+    raw_table.to_parquet(OUT / "raw_transactions.parquet", index=False)
+    stored = pd.read_parquet(OUT / "raw_transactions.parquet")
+    table.insert(1, "raw_table", stored.groupby("source_file").size())
+    if not (table["raw_table"] == table["read"]).all():
+        sys.exit("Stopped: the raw table does not match the files")
     loaded.to_parquet(OUT / "transactions.parquet", index=False)
     set_aside.to_csv(OUT / "set_aside.csv", index=False)
     table.to_csv(OUT / "counts.csv")
+    after = checksum(ZIP)
+    LOG.parent.mkdir(exist_ok=True)
+    LOG.write_text(load_log(table, before, after), encoding="utf-8")
+    if before != after:
+        sys.exit("Stopped: the raw file changed during loading")
     print(table.to_string())
     print(f"Read {len(raw)}, loaded {len(loaded)}, set aside {len(set_aside)}")
+    print(f"Checksums match. Log written to {LOG}")
 
 
 if __name__ == "__main__":
