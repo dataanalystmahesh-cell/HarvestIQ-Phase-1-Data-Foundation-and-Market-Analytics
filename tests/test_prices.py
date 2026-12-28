@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from src.prices import daily_prices, join, read_prices
+from pipeline.prices import daily_prices, join, read_prices
 
 
 def price(**changes):
