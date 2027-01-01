@@ -83,6 +83,7 @@ def clean(raw):
     if not ((qty > 0) & (rate > 0) & file_amount.notna()).all():
         sys.exit("Stopped: QTY, RATE or AMOUNT is missing or not positive")
     df["quantity_qtl"] = qty * map_values(df["UNIT"], KG) / 100
+    df["quantity_unit"] = "Qtl"
     df["rate_per_qtl"] = rate.where(rate >= 1000, rate * 100)
     df["amount"] = (df["quantity_qtl"] * df["rate_per_qtl"]).round(2)
     df["file_amount"] = file_amount
@@ -102,7 +103,7 @@ def clean(raw):
     df.loc[blank, "party_code"] = [f"TMP{i:04d}" for i in range(1, blank.sum() + 1)]
 
     keep = ["source_file", "source_row", "TXN_NO", "txn_date", "type", "TYPE", "party_code",
-            "variety", "grade", "stalk", "quantity_qtl", "rate_per_qtl", "amount",
+            "variety", "grade", "stalk", "quantity_qtl", "quantity_unit", "rate_per_qtl", "amount",
             "file_amount", "pay_date", "stored", "COLD_STORAGE", "MARKET", "VILLAGE",
             "flag_test", "flag_one_bag", "flag_blank_stalk", "flag_amount_differs",
             "flag_bad_pay_date"]
