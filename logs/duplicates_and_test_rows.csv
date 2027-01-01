@@ -1,0 +1,61 @@
+source_file,source_row,TXN_NO,reason
+SLCT_ledger_2025_12.csv,48,GC10006,exact duplicate: set aside
+SLCT_ledger_2025_12.csv,158,GC10220,exact duplicate: set aside
+SLCT_ledger_2025_12.csv,190,GC10355,exact duplicate: set aside
+SLCT_ledger_2025_12.csv,277,GC10347,exact duplicate: set aside
+SLCT_ledger_2025_12.csv,280,GC10338,exact duplicate: set aside
+SLCT_ledger_2025_12.csv,327,GC10156,exact duplicate: set aside
+SLCT_ledger_2026_01.csv,96,GC10454,exact duplicate: set aside
+SLCT_ledger_2026_01.csv,210,GC10621,exact duplicate: set aside
+SLCT_ledger_2026_01.csv,263,GC10870,exact duplicate: set aside
+SLCT_ledger_2026_01.csv,323,GC10473,marked test: kept until the client decides
+SLCT_ledger_2026_01.csv,400,GC10550,marked test: kept until the client decides
+SLCT_ledger_2026_01.csv,405,GC10461,exact duplicate: set aside
+SLCT_ledger_2026_02.csv,200,GC11231,exact duplicate: set aside
+SLCT_ledger_2026_02.csv,477,GC11403,exact duplicate: set aside
+SLCT_ledger_2026_02.csv,627,GC11224,exact duplicate: set aside
+SLCT_ledger_2026_03.csv,109,GC11929,exact duplicate: set aside
+SLCT_ledger_2026_03.csv,334,GC12030,exact duplicate: set aside
+SLCT_ledger_2026_03.csv,425,GC11697,exact duplicate: set aside
+SLCT_ledger_2026_03.csv,455,GC11526,exact duplicate: set aside
+SLCT_ledger_2026_03.csv,516,GC12005,exact duplicate: set aside
+SLCT_ledger_2026_03.csv,533,GC11707,exact duplicate: set aside
+SLCT_ledger_2026_04.csv,207,GC12473,exact duplicate: set aside
+SLCT_ledger_2026_04.csv,219,GC12302,exact duplicate: set aside
+SLCT_ledger_2026_04.csv,405,GC12133,exact duplicate: set aside
+SLCT_ledger_2026_04.csv,464,GC12474,exact duplicate: set aside
+SLCT_ledger_2026_04.csv,602,GC12175,exact duplicate: set aside
+SLCT_ledger_2026_05.csv,240,GC12977,exact duplicate: set aside
+SLCT_ledger_2026_05.csv,461,GC13035,exact duplicate: set aside
+SLCT_ledger_2026_05.csv,472,GC12741,exact duplicate: set aside
+SLCT_ledger_2026_06.csv,87,GC13286,marked test: kept until the client decides
+SLCT_ledger_2026_06.csv,124,GC13351,exact duplicate: set aside
+SLCT_ledger_2026_06.csv,143,GC13232,exact duplicate: set aside
+SLCT_ledger_2026_06.csv,168,GC13419,exact duplicate: set aside
+SLCT_ledger_2026_06.csv,192,GC13407,exact duplicate: set aside
+SLCT_ledger_2026_06.csv,251,GC13274,exact duplicate: set aside
+SLCT_ledger_2026_06.csv,284,GC13296,exact duplicate: set aside
+SLCT_ledger_2026_07.csv,100,GC13673,exact duplicate: set aside
+SLCT_ledger_2026_07.csv,128,GC13555,exact duplicate: set aside
+SLCT_ledger_2026_07.csv,168,GC13651,exact duplicate: set aside
+SLCT_ledger_2026_07.csv,188,GC13568,marked test: kept until the client decides
+SLCT_ledger_2026_08.csv,75,GC13827,exact duplicate: set aside
+SLCT_ledger_2026_08.csv,120,GC13752,exact duplicate: set aside
+SLCT_ledger_2026_08.csv,122,GC13740,exact duplicate: set aside
+SLCT_ledger_2026_09.csv,9,GC13858,marked test: kept until the client decides
+SLCT_ledger_2026_09.csv,17,GC13862,marked test: kept until the client decides
+SLCT_ledger_2026_09.csv,18,GC13899,exact duplicate: set aside
+SLCT_ledger_2026_09.csv,20,GC13902,exact duplicate: set aside
+SLCT_ledger_2026_09.csv,23,GC13855,exact duplicate: set aside
+SLCT_ledger_2026_09.csv,63,GC13897,marked test: kept until the client decides
+SLCT_ledger_2026_09.csv,70,GC13851,exact duplicate: set aside
+SLCT_ledger_2026_09.csv,82,GC13894,exact duplicate: set aside
+SLCT_ledger_2026_10.csv,40,GC14016,exact duplicate: set aside
+SLCT_ledger_2026_10.csv,52,GC13981,exact duplicate: set aside
+SLCT_ledger_2026_10.csv,94,GC14000,exact duplicate: set aside
+SLCT_ledger_2026_11.csv,117,GC14153,exact duplicate: set aside
+SLCT_ledger_2026_11.csv,187,GC14129,exact duplicate: set aside
+SLCT_ledger_2026_11.csv,196,GC14279,exact duplicate: set aside
+SLCT_ledger_2026_11.csv,226,GC14103,exact duplicate: set aside
+SLCT_ledger_2026_11.csv,227,GC14100,exact duplicate: set aside
+SLCT_ledger_2026_11.csv,252,GC14241,exact duplicate: set aside

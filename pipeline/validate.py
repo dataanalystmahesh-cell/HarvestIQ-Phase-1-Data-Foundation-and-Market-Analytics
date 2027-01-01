@@ -26,15 +26,23 @@ def positive(s):
     return pd.to_numeric(s, errors="coerce") > 0
 
 
+def date_in_year(s):
+    from pipeline.ingest import parse_date
+
+    dates = pd.to_datetime(s.map(parse_date))
+    return dates.between("2025-12-01", "2026-11-30")
+
+
 # column: (what is allowed, check)
 RULES = {
     "TXN_NO": ("GC and five digits", matches(r"GC\d{5}")),
-    "TXN_DATE": ("a date in a known format", matches(DATE)),
+    "TXN_DATE": ("a date from December 2025 to November 2026", date_in_year),
     "TYPE": ("a known type", one_of("Purchase", "PUR", "Kharidu", "Sale", "SALE", "Ammakam")),
     "PARTY_CODE": ("blank, or B/F and digits", matches(r"([BF]\d+)?")),
     "PARTY_NAME": ("not blank", lambda s: s.str.strip() != ""),
     "MOBILE": ("blank or ten digits", matches(r"(\d{10})?")),
-    "VILLAGE": ("text", lambda s: s.map(lambda v: isinstance(v, str))),
+    "VILLAGE": ("blank, or a name without long numbers",
+                lambda s: ~s.str.contains(r"\d{5}", regex=True)),
     "VARIETY": ("a known variety", one_of(
         "Teja", "TEJA", "S17", "Teja (S17)", "334", "S4", "Sannam", "Sannam 334", "Kaddi",
         "341", "341 Byadgi", "Byadgi type")),
@@ -62,21 +70,51 @@ SCHEMA = pa.DataFrameSchema(
 )
 
 
+RESULT = Path("logs/validation_result.md")
+LISTED = Path("logs/duplicates_and_test_rows.csv")
+
+
+def listed_rows(raw):
+    """Every duplicate row and test row, with its reason. No names or phone numbers."""
+    source = [c for c in raw.columns if c not in ("source_file", "source_row")]
+    duplicate = raw.duplicated(source)
+    test = raw["PARTY_NAME"].str.lower().str.contains("test") & ~duplicate
+    columns = ["source_file", "source_row", "TXN_NO"]
+    first = raw.loc[duplicate, columns].assign(reason="exact duplicate: set aside")
+    second = raw.loc[test, columns].assign(reason="marked test: kept until the client decides")
+    return pd.concat([first, second]).sort_values(["source_file", "source_row"])
+
+
 def validate(raw):
-    """Stop with the column, rule, file and row. Never prints the value."""
+    """Print a result for every column. Stop if any fails. Never prints a value."""
     data = raw.drop(columns=["source_file", "source_row"])
+    failed = {}
     try:
         SCHEMA.validate(data, lazy=True)
     except pa.errors.SchemaErrors as error:
-        messages = []
-        for _, case in error.failure_cases.head(20).iterrows():
+        for _, case in error.failure_cases.iterrows():
             if pd.isna(case["index"]):
-                messages.append(f"columns do not match: {case['check']}")
-            else:
-                row = raw.loc[case["index"]]
-                messages.append(f"{row['source_file']} row {row['source_row']}: "
-                                f"{case['column']} must be {case['check']}")
-        sys.exit("Stopped: validation failed\n" + "\n".join(messages))
+                sys.exit(f"Stopped: validation failed, columns do not match: "
+                         f"{case['column']} {case['failure_case']}")
+            row = raw.loc[case["index"]]
+            failed.setdefault(case["column"], []).append(
+                f"{row['source_file']} row {row['source_row']}")
+
+    lines = ["# Validation result", "", f"Rows checked: {len(raw)}", "",
+             "| Column | Rule | Result |", "|---|---|---|"]
+    for column, (allowed, _) in RULES.items():
+        bad = failed.get(column, [])
+        result = f"FAIL, {len(bad)} rows, first: {bad[0]}" if bad else "PASS"
+        print(f"{column:13} {result}  ({allowed})")
+        lines.append(f"| {column} | {allowed} | {result} |")
+
+    RESULT.parent.mkdir(exist_ok=True)
+    RESULT.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    rows = listed_rows(raw)
+    rows.to_csv(LISTED, index=False)
+    print(f"Duplicate and test rows listed in {LISTED}: {len(rows)}")
+    if failed:
+        sys.exit("Stopped: validation failed for " + ", ".join(failed))
 
 
 def main():
